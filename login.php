@@ -15,7 +15,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!csrf_is_valid()) {
         $error = "Sesi formulir tidak valid. Muat ulang halaman dan coba lagi.";
     } else {
-        $stmt = db()->prepare("SELECT id, name, email, password FROM users WHERE email = :email LIMIT 1");
+        $stmt = db()->prepare("SELECT id, name, email, password, role FROM users WHERE email = :email LIMIT 1");
         $stmt->execute([":email" => $email]);
         $user = $stmt->fetch();
         if ($user && password_verify($password, $user["password"])) {
@@ -23,8 +23,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $_SESSION["user_id"] = (int)$user["id"];
             $_SESSION["user_name"] = $user["name"];
             $_SESSION["user_email"] = $user["email"];
+            $_SESSION["user_role"] = $user["role"];
             $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-            header("Location: index.php");
+            header("Location: " . ($user["role"] === "admin" ? "admin.php" : "index.php"));
             exit;
         }
         $error = "Email atau password belum sesuai.";
@@ -37,11 +38,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login — TUKUO!</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261201j">
 </head>
 <body>
   <main class="auth-screen">
-    <a class="auth-brand" href="index.php"><span class="auth-brand-name">TUKUO!</span><span class="auth-brand-est">EST. 2028</span></a>
+    <a class="auth-brand" href="index.php"><span class="auth-brand-name">TUKUO!</span><span class="auth-brand-est">EST. 2026</span></a>
     <section class="auth-card"><div class="auth-card-inner">
       <h1 class="auth-heading">Welcome Back</h1>
       <p class="auth-subheading">Login to your account</p>
@@ -56,7 +57,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       </form>
       <p class="auth-switch">Don’t have an account? <a href="register.php">Sign Up</a></p>
     </div></section>
-    <p class="auth-footer">EST. 2028 — TUKUO!</p>
+    <p class="auth-footer">EST. 2026 — TUKUO!</p>
   </main>
   <script src="auth.js"></script>
 </body>
