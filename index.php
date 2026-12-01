@@ -17,14 +17,12 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
   <script src="script.js" defer></script>
 </head>
 <body data-logged-in="<?= $isLoggedIn ? "1" : "0" ?>">
-  <div class="announcement">SECONDHAND, FIRST CHOICE. &nbsp; | &nbsp; TEMUKAN BARANG FAVORITMU.</div>
-
-  <header class="site-header">
+  <header class="site-header floating-nav">
     <a class="logo" href="#home" aria-label="TUKUO beranda">TUKUO<span>!</span></a>
     <nav class="main-nav" aria-label="Navigasi utama">
       <a href="#home">Beranda</a>
       <a href="#koleksi">Koleksi</a>
-      <a href="#tentang">Tentang</a>
+      <a href="#tentang" id="about-open">Tentang</a>
       <?php if (is_admin()): ?><a href="admin.php">Admin</a><?php endif; ?>
     </nav>
     <div class="account-area">
@@ -50,7 +48,6 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
         <p class="eyebrow">PRE-LOVED GOODS · SELECTED WITH CARE</p>
         <h1>Gaya keren.<br><span>Harga lebih bersahabat.</span></h1>
         <p class="hero-description">Temukan pakaian dan sepatu second pilihan yang siap menemani gaya sehari-harimu.</p>
-        <a class="button button-light" href="#koleksi">Jelajahi koleksi <span aria-hidden="true">↘</span></a>
       </div>
       <div class="hero-art" role="img" aria-label="Pilihan pakaian secondhand bernuansa monokrom">
         <div class="hero-stamp">GOOD<br>FINDS<br>ONLY.</div>
@@ -85,12 +82,12 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
       <p class="empty-state" id="empty-state" hidden>Produk tidak ditemukan. Coba kata kunci lain.</p>
     </section>
 
-    <section class="manifesto" id="tentang">
+    <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-title">
+      <button class="detail-close about-close" id="about-close" type="button" aria-label="Tutup tentang">×</button>
       <p class="eyebrow">WHY TUKUO!</p>
-      <h2>Good style deserves<br> a second life<span>.</span></h2>
+      <h2 id="about-title">Good style deserves<br>a second life<span>.</span></h2>
       <p>Kami percaya barang bagus masih punya banyak cerita. TUKUO! mengkurasi pakaian dan sepatu second agar kamu bisa tampil percaya diri sekaligus berbelanja lebih bijak.</p>
-      <a href="#koleksi" class="text-link">LIHAT KOLEKSI <span aria-hidden="true">↗</span></a>
-    </section>
+    </dialog>
   </main>
 
   <footer class="site-footer">
