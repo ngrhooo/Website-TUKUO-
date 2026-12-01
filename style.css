@@ -554,3 +554,41 @@ button { color: inherit; }
   .site-header.floating-nav { padding: 0 10px; }
   .site-header.floating-nav .main-nav { gap: 8px; }
 }
+
+
+/* Floating navigation and About dialog: explicit final overrides */
+header.site-header.floating-nav {
+  position: fixed;
+  z-index: 1000;
+  top: 18px;
+  left: 50%;
+  width: min(1080px, calc(100% - 48px));
+  height: 66px;
+  margin: 0;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(0,0,0,.1);
+  border-radius: 999px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 8px 30px rgba(0,0,0,.12);
+  transform: translateX(-50%);
+  backdrop-filter: blur(14px);
+}
+header.site-header.floating-nav .main-nav { margin-left: 20px; }
+dialog.about-dialog[open] {
+  position: fixed;
+  z-index: 1001;
+  inset: 0;
+  margin: auto;
+}
+@media (max-width: 760px) {
+  header.site-header.floating-nav {
+    top: 10px;
+    width: calc(100% - 24px);
+    height: 60px;
+    padding: 0 14px;
+  }
+  header.site-header.floating-nav .main-nav { gap: 12px; margin-left: 0; }
+}
