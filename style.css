@@ -37,7 +37,7 @@ button { color: inherit; }
 .button-dark { background: #111; color: #fff; }
 .button-dark:hover { background: #333; }
 .hero-art { position: absolute; top: 0; right: 0; width: 44%; height: 100%; overflow: hidden; background: #111; opacity: .9; isolation: isolate; }
-.hero-art::before { content: ""; position: absolute; z-index: 0; inset: 0; background-image: url('aset_foto/1c35cd207efa98947b57e46c2cf64074.jpg'); background-repeat: repeat; background-size: 142px auto; background-position: center; filter: grayscale(1) invert(1); opacity: .3; }
+.hero-art::before { content: ""; position: absolute; z-index: 0; inset: 0; background-image: url('aset_foto/1c35cd207efa98947b57e46c2cf64074.jpg'); background-repeat: no-repeat; background-size: cover; background-position: center; filter: grayscale(1) invert(1); opacity: .3; }
 .hero-art > * { z-index: 1; }
 .hero-stamp { position: absolute; top: 21%; right: 17%; width: 126px; height: 126px; display: grid; place-content: center; border: 1px solid rgba(255,255,255,.75); border-radius: 50%; text-align: center; font-size: 17px; font-weight: 800; line-height: 1.05; letter-spacing: -.04em; transform: rotate(11deg); }
 .hero-index { position: absolute; right: 28px; bottom: 25px; font-size: 8px; letter-spacing: .16em; }
