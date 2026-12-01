@@ -221,3 +221,18 @@ document.querySelector("#checkout-button").addEventListener("click", () => {
 
 renderProducts();
 renderCart();
+
+
+const aboutDialog = document.querySelector("#about-dialog");
+const aboutOpen = document.querySelector("#about-open");
+const aboutClose = document.querySelector("#about-close");
+if (aboutDialog && aboutOpen && aboutClose) {
+  aboutOpen.addEventListener("click", (event) => {
+    event.preventDefault();
+    aboutDialog.showModal();
+  });
+  aboutClose.addEventListener("click", () => aboutDialog.close());
+  aboutDialog.addEventListener("click", (event) => {
+    if (event.target === aboutDialog) aboutDialog.close();
+  });
+}
