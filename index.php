@@ -12,9 +12,9 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="TUKUO! — pilihan pakaian dan sepatu second berkualitas.">
   <title>TUKUO! — Secondhand, First Choice.</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261201a">
   <script>window.TUKUO_PRODUCTS = <?= json_encode($products, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=20261201a" defer></script>
 </head>
 <body data-logged-in="<?= $isLoggedIn ? "1" : "0" ?>">
   <header class="site-header floating-nav">
@@ -22,7 +22,7 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
     <nav class="main-nav" aria-label="Navigasi utama">
       <a href="#home">Beranda</a>
       <a href="#koleksi">Koleksi</a>
-      <a href="#tentang" id="about-open">Tentang</a>
+      <a href="#about-dialog" id="about-open" aria-haspopup="dialog" aria-controls="about-dialog">Tentang</a>
       <?php if (is_admin()): ?><a href="admin.php">Admin</a><?php endif; ?>
     </nav>
     <div class="account-area">
