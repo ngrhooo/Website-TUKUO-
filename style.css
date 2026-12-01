@@ -476,3 +476,81 @@ button { color: inherit; }
 .admin-actions { display:flex; align-items:center; gap:12px; }
 .admin-actions a,.admin-actions button { padding:0; border:0; background:none; color:#111; font-size:11px; text-decoration:underline; cursor:pointer; }
 @media(max-width:650px) { .admin-main { margin-top:30px; } .admin-heading { align-items:flex-start; flex-direction:column; } .admin-stats { grid-template-columns:1fr; } .admin-stats article { padding:17px; } .admin-form { grid-template-columns:1fr; } .admin-full { grid-column:auto; } .admin-section { padding:17px; } }
+
+
+/* TUKUO HOME REVISION — viewport hero, floating navigation and compact about popup */
+.site-header.floating-nav {
+  position: fixed;
+  z-index: 30;
+  top: 18px;
+  left: 50%;
+  width: min(1080px, calc(100% - 48px));
+  height: 66px;
+  padding: 0 24px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 8px 30px rgba(0,0,0,.12);
+  transform: translateX(-50%);
+  backdrop-filter: blur(14px);
+}
+.site-header.floating-nav .main-nav { margin-left: 25px; }
+.hero {
+  width: 100%;
+  min-height: 100svh;
+  height: 100svh;
+  margin: 0;
+  padding: 120px max(7.2%, calc((100% - 1180px)/2)) 70px;
+}
+.hero-copy { width: 61%; }
+.about-dialog {
+  position: fixed;
+  width: min(480px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(80svh, 560px);
+  padding: 42px;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 20px 70px rgba(0,0,0,.25);
+}
+.about-dialog::backdrop { background: rgba(0,0,0,.58); }
+.about-dialog .eyebrow { color: #777; }
+.about-dialog h2 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.05;
+  letter-spacing: -.07em;
+}
+.about-dialog h2 span { color: #999; }
+.about-dialog > p:last-child {
+  margin: 18px 0 0;
+  color: #666;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.about-close { top: 10px; right: 10px; }
+@media (max-width: 760px) {
+  .site-header.floating-nav {
+    top: 10px;
+    width: calc(100% - 24px);
+    height: 60px;
+    padding: 0 14px;
+  }
+  .site-header.floating-nav .main-nav { gap: 12px; margin-left: 0; }
+  .hero {
+    width: 100%;
+    min-height: 100svh;
+    height: 100svh;
+    margin: 0;
+    padding: 112px 25px 58px;
+  }
+  .hero-copy { width: 100%; }
+  .hero-art { top: auto; bottom: 0; width: 100%; height: 48%; opacity: .55; }
+  .hero-bottom { right: 25px; left: 25px; }
+  .about-dialog { padding: 38px 25px 28px; }
+}
+@media (max-width: 420px) {
+  .site-header.floating-nav { padding: 0 10px; }
+  .site-header.floating-nav .main-nav { gap: 8px; }
+}
