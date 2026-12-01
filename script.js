@@ -220,17 +220,28 @@ renderProducts();
 renderCart();
 
 
-// About popup: keep the About section compact and accessible.
+// About popup
 const aboutDialog = document.querySelector("#about-dialog");
 const aboutOpen = document.querySelector("#about-open");
 const aboutClose = document.querySelector("#about-close");
-if (aboutDialog && aboutOpen && aboutClose) {
+if (aboutDialog && aboutOpen) {
   aboutOpen.addEventListener("click", (event) => {
     event.preventDefault();
-    aboutDialog.showModal();
+    if (typeof aboutDialog.showModal === "function") {
+      if (!aboutDialog.open) aboutDialog.showModal();
+    } else {
+      aboutDialog.setAttribute("open", "");
+    }
   });
-  aboutClose.addEventListener("click", () => aboutDialog.close());
+}
+if (aboutDialog && aboutClose) {
+  aboutClose.addEventListener("click", () => {
+    if (typeof aboutDialog.close === "function") aboutDialog.close();
+    else aboutDialog.removeAttribute("open");
+  });
   aboutDialog.addEventListener("click", (event) => {
-    if (event.target === aboutDialog) aboutDialog.close();
+    if (event.target !== aboutDialog) return;
+    if (typeof aboutDialog.close === "function") aboutDialog.close();
+    else aboutDialog.removeAttribute("open");
   });
 }
