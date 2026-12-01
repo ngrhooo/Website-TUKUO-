@@ -323,11 +323,13 @@ button { color: inherit; }
   position: fixed;
   z-index: -1;
   inset: 0;
-  background-image: url('aset_foto/1c35cd207efa98947b57e46c2cf64074.jpg');
-  background-repeat: repeat;
-  background-size: 150px auto;
+  background-image:
+    linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.62)),
+    url('https://i.pinimg.com/736x/e6/02/60/e60260fc396ac184574978f82f75624a.jpg');
+  background-repeat: no-repeat;
+  background-size: cover;
   background-position: center;
-  filter: grayscale(1) invert(1) brightness(.38);
+  filter: grayscale(1);
 }
 .auth-brand { margin: 0 auto 15px; }
 .auth-brand-cart { display: none; }
@@ -594,11 +596,17 @@ dialog.about-dialog[open] {
 }
 
 
-/* HOME HERO — supplied editorial image with a dark gradient for readable copy */
+/* HOME HERO — editorial image rendered in black & white behind a dark gradient */
 .hero {
   position: relative;
   isolation: isolate;
   background-color: #111;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   background-image:
     linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.70) 34%, rgba(0,0,0,.28) 72%, rgba(0,0,0,.38) 100%),
     linear-gradient(0deg, rgba(0,0,0,.38), transparent 42%),
@@ -606,6 +614,7 @@ dialog.about-dialog[open] {
   background-size: cover;
   background-position: center 46%;
   background-repeat: no-repeat;
+  filter: grayscale(1) contrast(1.05);
 }
 .hero-art {
   background: transparent;
@@ -615,7 +624,7 @@ dialog.about-dialog[open] {
   display: none;
 }
 @media (max-width: 760px) {
-  .hero {
+  .hero::before {
     background-position: center;
     background-image:
       linear-gradient(180deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.62) 48%, rgba(0,0,0,.28) 100%),
@@ -625,4 +634,163 @@ dialog.about-dialog[open] {
     background: transparent;
     opacity: 1;
   }
+}
+
+/* Floating navbar: collapse into a circular TUKUO badge while scrolling down */
+header.site-header.floating-nav {
+  overflow: hidden;
+  transition: width .32s ease, height .32s ease, padding .32s ease, border-radius .32s ease, background-color .32s ease, border-color .32s ease, box-shadow .32s ease;
+}
+header.site-header.floating-nav .logo {
+  transition: font-size .32s ease, letter-spacing .32s ease, color .32s ease;
+}
+header.site-header.floating-nav.is-collapsed {
+  width: 74px;
+  height: 74px;
+  padding: 0;
+  justify-content: center;
+  border-color: #111;
+  border-radius: 50%;
+  background: #111;
+  box-shadow: 0 12px 30px rgba(0,0,0,.28);
+}
+header.site-header.floating-nav.is-collapsed .main-nav,
+header.site-header.floating-nav.is-collapsed .account-area,
+header.site-header.floating-nav.is-collapsed .cart-trigger {
+  display: none;
+}
+header.site-header.floating-nav.is-collapsed .logo {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+header.site-header.floating-nav.is-collapsed .logo span { display: none; }
+header.site-header.floating-nav.is-collapsed:focus-within {
+  width: min(1080px, calc(100% - 48px));
+  height: 66px;
+  padding: 0 24px;
+  justify-content: space-between;
+  border-color: rgba(0,0,0,.1);
+  border-radius: 999px;
+  background: rgba(255,255,255,.96);
+}
+header.site-header.floating-nav.is-collapsed:focus-within .main-nav,
+header.site-header.floating-nav.is-collapsed:focus-within .account-area {
+  display: flex;
+}
+header.site-header.floating-nav.is-collapsed:focus-within .cart-trigger {
+  display: inline-flex;
+}
+header.site-header.floating-nav.is-collapsed:focus-within .logo {
+  color: inherit;
+  font-size: 31px;
+  letter-spacing: -.09em;
+}
+header.site-header.floating-nav.is-collapsed:focus-within .logo span {
+  display: inline-block;
+}
+
+/* AUTH PAGES — vertically centered, softly faded card using the homepage sans-serif type */
+.auth-screen {
+  min-height: 100svh;
+  justify-content: center;
+}
+.auth-card {
+  background: rgba(247, 244, 239, .84);
+  border-color: rgba(255, 255, 255, .7);
+  box-shadow: 0 16px 46px rgba(0, 0, 0, .22);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.auth-field {
+  background: rgba(255, 255, 255, .55);
+}
+.auth-heading {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.06em;
+}
+
+/* TESTIMONI POPUP — customer photos next to the Tentang menu */
+.testimoni-dialog {
+  width: min(760px, calc(100% - 32px));
+  max-height: min(86svh, 760px);
+  overflow-y: auto;
+}
+.testimoni-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 16px;
+  margin-top: 24px;
+}
+.testimoni-item {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f0ece6;
+}
+.testimoni-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 560px) {
+  .testimoni-gallery { grid-template-columns: 1fr; gap: 12px; }
+}
+
+/* ABOUT POPUP — blurred photo backdrop and contact links */
+#about-dialog {
+  isolation: isolate;
+  overflow: hidden;
+  background: #f7f4ef;
+}
+.about-photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(20px);
+  transform: scale(1.14);
+  pointer-events: none;
+}
+#about-dialog::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.74), rgba(255,255,255,.9));
+}
+.about-dialog .about-copy {
+  margin: 18px 0 0;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.about-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.about-contact a {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border: 1px solid #111;
+  border-radius: 999px;
+  background: rgba(255,255,255,.72);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  transition: background .2s ease, color .2s ease;
+}
+.about-contact a:hover {
+  background: #111;
+  color: #fff;
 }

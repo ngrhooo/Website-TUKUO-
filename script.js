@@ -152,6 +152,7 @@ function setCartOpen(isOpen) {
   document.querySelector("#cart-toggle").setAttribute("aria-expanded", String(isOpen));
   document.body.style.overflow = isOpen ? "hidden" : "";
   if (isOpen) document.querySelector("#cart-close").focus();
+  syncFloatingNav();
 }
 
 filterButtons.forEach((button) => {
@@ -239,3 +240,63 @@ if (aboutClose && aboutDialog) {
     if (event.target === aboutDialog) aboutDialog.close();
   });
 }
+
+
+// Testimoni popup
+const testimoniDialog = document.getElementById("testimoni-dialog");
+const testimoniOpen = document.getElementById("testimoni-open");
+const testimoniClose = document.getElementById("testimoni-close");
+
+if (testimoniOpen && testimoniDialog) {
+  testimoniOpen.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!testimoniDialog.open) testimoniDialog.showModal();
+  });
+}
+
+if (testimoniClose && testimoniDialog) {
+  testimoniClose.addEventListener("click", () => testimoniDialog.close());
+  testimoniDialog.addEventListener("click", (event) => {
+    if (event.target === testimoniDialog) testimoniDialog.close();
+  });
+}
+
+
+// Collapse the floating navbar into a circular TUKUO badge while scrolling down
+// or whenever the cart drawer is open.
+const floatingNav = document.querySelector(".site-header.floating-nav");
+let navTicking = false;
+
+function syncFloatingNav() {
+  if (!floatingNav) return;
+  const cartOpen = cartPanel.classList.contains("is-open");
+  floatingNav.classList.toggle("is-collapsed", window.scrollY > 120 || cartOpen);
+  navTicking = false;
+}
+
+if (floatingNav) {
+  window.addEventListener("scroll", () => {
+    if (navTicking) return;
+    navTicking = true;
+    window.requestAnimationFrame(syncFloatingNav);
+  }, { passive: true });
+
+  syncFloatingNav();
+}
+
+
+// Closing a dialog restores focus to its nav trigger, and :focus-within would
+// then keep the floating navbar expanded. Release that focus so the pill can
+// collapse again while scrolling.
+[aboutDialog, testimoniDialog].forEach((dialog) => {
+  if (!dialog) return;
+  dialog.addEventListener("close", () => {
+    window.setTimeout(() => {
+      const active = document.activeElement;
+      if (active && active.closest && active.closest(".site-header.floating-nav")) {
+        active.blur();
+      }
+    }, 50);
+  });
+});

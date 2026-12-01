@@ -12,9 +12,9 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="TUKUO! — pilihan pakaian dan sepatu second berkualitas.">
   <title>TUKUO! — Secondhand, First Choice.</title>
-  <link rel="stylesheet" href="style.css?v=20261201b">
+  <link rel="stylesheet" href="style.css?v=20261201j">
   <script>window.TUKUO_PRODUCTS = <?= json_encode($products, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
-  <script src="script.js?v=20261201a" defer></script>
+  <script src="script.js?v=20261201e" defer></script>
 </head>
 <body data-logged-in="<?= $isLoggedIn ? "1" : "0" ?>">
   <header class="site-header floating-nav">
@@ -23,6 +23,7 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
       <a href="#home">Beranda</a>
       <a href="#koleksi">Koleksi</a>
       <a href="#about-dialog" id="about-open" aria-haspopup="dialog" aria-controls="about-dialog">Tentang</a>
+      <a href="#testimoni-dialog" id="testimoni-open" aria-haspopup="dialog" aria-controls="testimoni-dialog">Testimoni</a>
       <?php if (is_admin()): ?><a href="admin.php">Admin</a><?php endif; ?>
     </nav>
     <div class="account-area">
@@ -83,10 +84,29 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
     </section>
 
     <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-title">
+      <img class="about-photo" src="https://i.pinimg.com/736x/e0/3c/c6/e03cc6c5b098c75f4146af21070e4e0c.jpg" alt="" aria-hidden="true">
       <button class="detail-close about-close" id="about-close" type="button" aria-label="Tutup tentang">×</button>
       <p class="eyebrow">WHY TUKUO!</p>
       <h2 id="about-title">Good style deserves<br>a second life<span>.</span></h2>
-      <p>Kami percaya barang bagus masih punya banyak cerita. TUKUO! mengkurasi pakaian dan sepatu second agar kamu bisa tampil percaya diri sekaligus berbelanja lebih bijak.</p>
+      <p class="about-copy">Kami percaya barang bagus masih punya banyak cerita. TUKUO! mengkurasi pakaian dan sepatu second agar kamu bisa tampil percaya diri sekaligus berbelanja lebih bijak.</p>
+      <div class="about-contact">
+        <a href="https://www.instagram.com/srma.casual/?hl=en" target="_blank" rel="noopener noreferrer">Instagram · @srma.casual</a>
+        <a href="https://wa.me/62895375030803" target="_blank" rel="noopener noreferrer">WhatsApp · 0895375030803</a>
+      </div>
+    </dialog>
+
+    <dialog class="about-dialog testimoni-dialog" id="testimoni-dialog" aria-labelledby="testimoni-title">
+      <button class="detail-close about-close" id="testimoni-close" type="button" aria-label="Tutup testimoni">×</button>
+      <p class="eyebrow">WHAT THEY SAY</p>
+      <h2 id="testimoni-title">Cerita dari<br>pelanggan kami<span>.</span></h2>
+      <div class="testimoni-gallery">
+        <figure class="testimoni-item">
+          <img src="aset_foto/479180311_17848916571406269_2595490806734041131_n..jpg" alt="Pelanggan TUKUO memegang sepatu pesanannya" loading="lazy">
+        </figure>
+        <figure class="testimoni-item">
+          <img src="aset_foto/476514059_17847660777406269_2868043439412050239_n..webp" alt="Tangkapan layar testimoni pelanggan TUKUO" loading="lazy">
+        </figure>
+      </div>
     </dialog>
   </main>
 

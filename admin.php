@@ -30,8 +30,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $size = trim($_POST["size"] ?? "");
             $condition = trim($_POST["condition_label"] ?? "");
             $description = trim($_POST["description"] ?? "");
-            $price = filter_var($_POST["price"] ?? null, FILTER_VALIDATE_INT);
+            $priceInput = trim((string)($_POST["price"] ?? ""));
+            $price = is_numeric($priceInput) ? (int) round((float)$priceInput) : false;
             $stock = filter_var($_POST["stock"] ?? null, FILTER_VALIDATE_INT);
+            $imageUrl = trim((string)($_POST["image_url"] ?? ""));
+            if ($imageUrl !== "") {
+                $scheme = strtolower((string)parse_url($imageUrl, PHP_URL_SCHEME));
+                if (!filter_var($imageUrl, FILTER_VALIDATE_URL) || !in_array($scheme, ["http", "https"], true)) {
+                    throw new RuntimeException("Link foto tidak valid. Gunakan URL http atau https.");
+                }
+            }
             if ($name === "" || !in_array($category, ["Pakaian","Sepatu"], true) || $size === "" || $condition === "" || $description === "" || $price === false || $price < 0 || $stock === false || $stock < 0) {
                 throw new RuntimeException("Periksa kembali data produk.");
             }
@@ -44,8 +52,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $filename = bin2hex(random_bytes(16)) . "." . $extensions[$mime];
                 if (!move_uploaded_file($_FILES["image"]["tmp_name"], $uploadDir . "/" . $filename)) throw new RuntimeException("Foto tidak dapat disimpan.");
                 $image = "uploads/products/" . $filename;
+            } elseif ($imageUrl !== "") {
+                $image = $imageUrl;
             }
-            if ($image === "") throw new RuntimeException("Foto produk wajib diisi.");
+            if ($image === "") throw new RuntimeException("Foto produk wajib diisi (unggah file atau tempel link).");
             if ($id > 0) {
                 $save = $pdo->prepare("UPDATE products SET name=?,category=?,size=?,condition_label=?,description=?,price=?,stock=?,image=? WHERE id=?");
                 $save->execute([$name,$category,$size,$condition,$description,$price,$stock,$image,$id]);
@@ -67,7 +77,7 @@ $products = $pdo->query("SELECT * FROM products ORDER BY created_at DESC")->fetc
 $totalStock = array_sum(array_column($products, "stock"));
 $csrf = e($_SESSION["csrf_token"]);
 ?>
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — TUKUO!</title><link rel="stylesheet" href="style.css"></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — TUKUO!</title><link rel="stylesheet" href="style.css?v=20261201j"></head>
 <body class="admin-page">
 <header class="admin-header"><a class="logo" href="index.php">TUKUO<span>!</span></a><div><a href="index.php">Lihat toko ↗</a><form action="logout.php" method="post"><input type="hidden" name="csrf_token" value="<?= $csrf ?>"><button type="submit">Keluar</button></form></div></header>
 <main class="admin-main">
@@ -80,10 +90,11 @@ $csrf = e($_SESSION["csrf_token"]);
 <label>Kategori<select name="category" required><option value="Pakaian" <?= ($editing["category"] ?? "") === "Pakaian" ? "selected" : "" ?>>Pakaian</option><option value="Sepatu" <?= ($editing["category"] ?? "") === "Sepatu" ? "selected" : "" ?>>Sepatu</option></select></label>
 <label>Ukuran<input name="size" maxlength="40" required value="<?= e($editing["size"] ?? "") ?>"></label>
 <label>Kondisi<input name="condition_label" maxlength="80" required value="<?= e($editing["condition_label"] ?? "") ?>"></label>
-<label>Harga (Rupiah)<input name="price" type="number" min="0" step="1" required value="<?= e((string)($editing["price"] ?? "")) ?>"></label>
+<label>Harga (Rupiah)<input name="price" type="number" min="0" step="1" required value="<?= e(isset($editing["price"]) ? (string)(int)$editing["price"] : "") ?>"></label>
 <label>Stok<input name="stock" type="number" min="0" step="1" required value="<?= e((string)($editing["stock"] ?? "1")) ?>"></label>
 <label class="admin-full">Deskripsi<textarea name="description" rows="3" required><?= e($editing["description"] ?? "") ?></textarea></label>
-<label class="admin-full">Foto produk (JPG, PNG, WEBP · maks. 5 MB)<input type="file" name="image" accept="image/jpeg,image/png,image/webp" <?= $editing ? "" : "required" ?>></label>
+<label class="admin-full">Link foto (URL)<input type="text" inputmode="url" name="image_url" placeholder="https://contoh.com/foto.jpg" value=""></label>
+<label class="admin-full">Atau unggah file (JPG, PNG, WEBP · maks. 5 MB)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
 <button class="button button-dark" type="submit"><?= $editing ? "Simpan perubahan" : "Simpan produk" ?> →</button></form></section>
 <section class="admin-section"><div class="admin-section-title"><div><p class="eyebrow">INVENTORY</p><h2>Semua produk</h2></div><span><?= count($products) ?> item</span></div>
 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead><tbody>

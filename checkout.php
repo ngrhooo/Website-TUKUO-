@@ -7,7 +7,7 @@ $email = $_SESSION["user_email"] ?? "";
 ?>
 <!doctype html><html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Checkout — TUKUO!</title><link rel="stylesheet" href="style.css"></head>
+<title>Checkout — TUKUO!</title><link rel="stylesheet" href="style.css?v=20261201j"></head>
 <body class="shop-flow-page">
 <header class="flow-header"><a class="flow-brand" href="index.php">TUKUO!<small>EST. 2028</small></a><a class="flow-back" href="index.php">← Kembali ke toko</a></header>
 <main class="flow-main">

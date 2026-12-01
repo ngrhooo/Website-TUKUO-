@@ -9,7 +9,7 @@ $wa="62882005764682";
 $msg="Halo Admin TUKUO!, saya ingin konfirmasi pesanan ".$order["order_code"].". Nama: ".$order["recipient_name"].". Total: Rp".number_format((float)$order["total"],0,",",".").". Saya akan mengirim bukti pembayaran.";
 $waUrl="https://wa.me/".$wa."?text=".rawurlencode($msg);
 ?>
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Struk Pesanan — TUKUO!</title><link rel="stylesheet" href="style.css"></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Struk Pesanan — TUKUO!</title><link rel="stylesheet" href="style.css?v=20261201j"></head>
 <body class="shop-flow-page"><header class="flow-header"><a class="flow-brand" href="index.php">TUKUO!<small>EST. 2028</small></a><a class="flow-back" href="index.php">Kembali ke toko</a></header>
 <main class="flow-main"><section class="flow-card order-success"><div class="success-mark">✓</div><h1 class="flow-title">Pesanan Berhasil Dibuat!</h1><p class="flow-lead">Terima kasih sudah berbelanja di TUKUO!.</p><p class="receipt-code"><?=e($order["order_code"])?></p>
 <div class="receipt-status"><strong>Pesanan sudah dibuat dan sedang diproses.</strong><br>Status saat ini: <?=e($order["status"])?>.<br>Admin akan mengonfirmasi pesanan dan pengiriman melalui WhatsApp.</div>
