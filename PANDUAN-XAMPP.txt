@@ -62,3 +62,41 @@ UPDATE users SET role = 'admin' WHERE email = 'emailkamu@example.com';
 5. Folder uploads/products harus dapat ditulisi oleh PHP agar foto produk bisa diunggah. Foto JPG, PNG, atau WEBP maksimal 5 MB.
 
 Akun yang mendaftar biasa otomatis memiliki role customer dan tidak dapat membuka halaman admin.
+
+
+LOGIN WITH GOOGLE (OAUTH 2.0)
+
+1. Buka https://console.cloud.google.com/ dan buat/pilih sebuah project.
+2. Buka menu APIs & Services > OAuth consent screen. Pilih External, isi nama aplikasi,
+   email dukungan, dan tambahkan email kamu sebagai test user selama aplikasi belum dipublikasikan.
+3. Buka APIs & Services > Credentials > Create Credentials > OAuth client ID.
+   Application type: Web application.
+   Authorized redirect URIs, tambahkan persis salah satu (pilih satu dan pakai konsisten):
+   http://localhost/Website-TUKUO-fix/google-callback.php
+   http://localhost/Website-TUKUO-fix/login.php
+   (sesuaikan nama folder jika project tidak berada di folder Website-TUKUO-fix.
+   login.php juga didukung sebagai redirect URI: parameter OAuth akan diteruskan otomatis
+   ke google-callback.php.)
+4. Salin Client ID dan Client Secret.
+5. Salin config.local.example.php menjadi config.local.php, lalu isi:
+   define("GOOGLE_CLIENT_ID", "...apps.googleusercontent.com");
+   define("GOOGLE_CLIENT_SECRET", "...");
+   define("GOOGLE_REDIRECT_URI", "http://localhost/Website-TUKUO-fix/login.php");
+   Pastikan GOOGLE_REDIRECT_URI sama persis dengan redirect URI yang didaftarkan di Google Cloud Console.
+   config.local.php diabaikan Git sehingga Client Secret tidak ikut ter-upload.
+   Alternatif: atur environment variable GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI.
+6. Jalankan migrasi database satu kali melalui phpMyAdmin (database tukuo_db > tab Import/SQL):
+   migrations/2026_12_01_google_auth.sql
+   Migrasi ini membuat kolom google_id dan avatar_url serta membuat password boleh NULL.
+7. Buka login.php, klik tombol "Continue with Google".
+   - Jika email Google sudah terdaftar sebagai akun biasa, akun tersebut otomatis dihubungkan.
+   - Jika belum ada, akun baru dibuat otomatis dengan role customer.
+   - Akun yang hanya memakai Google tidak punya password lokal, sehingga harus login lewat Google.
+     Password tetap bisa dibuat melalui menu Forgot Password jika diinginkan.
+8. Untuk testing lokal, pastikan Apache berjalan dan URL memakai http://localhost (bukan 127.0.0.1),
+   karena redirect URI harus sama persis.
+
+CATATAN KEAMANAN LOGIN GOOGLE
+- Alur memakai parameter state (anti-CSRF) dan PKCE (S256).
+- Hanya email Google yang sudah terverifikasi yang diterima.
+- Client secret disimpan di config.local.php yang diabaikan Git; jangan meng-commit nilai aslinya ke repositori publik.

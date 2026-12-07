@@ -1,0 +1,5 @@
+# Kredensial lokal (Client ID/Secret Google, password database, dll.)
+config.local.php
+
+# File sementara/log
+*.log

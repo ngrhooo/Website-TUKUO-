@@ -77,7 +77,7 @@ $products = $pdo->query("SELECT * FROM products ORDER BY created_at DESC")->fetc
 $totalStock = array_sum(array_column($products, "stock"));
 $csrf = e($_SESSION["csrf_token"]);
 ?>
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — TUKUO!</title><link rel="stylesheet" href="style.css?v=20261201j"></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — TUKUO!</title><link rel="stylesheet" href="style.css?v=20261201k"></head>
 <body class="admin-page">
 <header class="admin-header"><a class="logo" href="index.php">TUKUO<span>!</span></a><div><a href="index.php">Lihat toko ↗</a><form action="logout.php" method="post"><input type="hidden" name="csrf_token" value="<?= $csrf ?>"><button type="submit">Keluar</button></form></div></header>
 <main class="admin-main">

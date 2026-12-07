@@ -7,7 +7,7 @@ if(!$order){http_response_code(404);exit("Pesanan tidak ditemukan.");}
 if($order["status"]!=="Menunggu pembayaran QRIS"){header("Location: receipt.php?id=".$id);exit;}
 $itemsStmt=db()->prepare("SELECT * FROM order_items WHERE order_id=?");$itemsStmt->execute([$id]);$items=$itemsStmt->fetchAll();
 ?>
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pembayaran QRIS — TUKUO!</title><link rel="stylesheet" href="style.css?v=20261201j"></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pembayaran QRIS — TUKUO!</title><link rel="stylesheet" href="style.css?v=20261201k"></head>
 <body class="shop-flow-page"><header class="flow-header"><a class="flow-brand" href="index.php">TUKUO!<small>EST. 2028</small></a><span>Pembayaran</span></header>
 <main class="flow-main"><h1 class="flow-title">Pembayaran QRIS</h1><p class="flow-lead">Scan QRIS di bawah menggunakan aplikasi pembayaran yang mendukung QRIS.</p>
 <div class="flow-grid"><section class="flow-card qris-wrap"><h2>Scan untuk membayar</h2><p class="receipt-code"><?=e($order["order_code"])?></p><img class="qris-image" src="aset_foto/qris-tukuo.png" alt="QRIS pembayaran TUKUO"><h2><?= "Rp".number_format((float)$order["total"],0,",",".") ?></h2><p class="flow-small">Pastikan nominal pembayaran sesuai dengan total pesanan. QRIS yang diberikan merupakan QRIS statis; masukkan nominal sesuai total di aplikasi pembayaran jika diminta.</p>

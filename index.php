@@ -12,7 +12,7 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="TUKUO! — pilihan pakaian dan sepatu second berkualitas.">
   <title>TUKUO! — Secondhand, First Choice.</title>
-  <link rel="stylesheet" href="style.css?v=20261201j">
+  <link rel="stylesheet" href="style.css?v=20261201k">
   <script>window.TUKUO_PRODUCTS = <?= json_encode($products, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
   <script src="script.js?v=20261201e" defer></script>
 </head>
