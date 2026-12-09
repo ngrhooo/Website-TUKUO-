@@ -1,102 +1,232 @@
-PANDUAN MENJALANKAN TUKUO! DI XAMPP
+============================================================
+PANDUAN MENJALANKAN WEBSITE TUKUO! DI XAMPP
+============================================================
 
-1. Ekstrak folder TUKUO ke C:\xampp\htdocs\TUKUO.
+TUKUO! adalah website toko pakaian dan sepatu second yang
+menyediakan katalog produk, keranjang belanja, checkout,
+pembayaran Midtrans Sandbox, login Google, serta halaman admin
+untuk mengelola produk.
+
+
+------------------------------------------------------------
+1. PERSYARATAN
+------------------------------------------------------------
+- XAMPP (Apache + MySQL/MariaDB) dengan PHP 8.0 atau lebih baru.
+- Browser modern (Chrome, Edge, Firefox).
+- Koneksi internet untuk Login Google dan pembayaran Midtrans.
+
+
+------------------------------------------------------------
+2. INSTALASI DI XAMPP
+------------------------------------------------------------
+1. Letakkan folder project di:
+   C:\xampp\htdocs\Website-TUKUO-fix
+   (nama folder boleh berbeda, sesuaikan URL-nya).
+
 2. Buka XAMPP Control Panel, lalu Start Apache dan MySQL.
+
 3. Buka http://localhost/phpmyadmin.
-4. Pilih menu Import, pilih file database.sql dari folder TUKUO, lalu klik Go/Import.
-   File ini membuat database tukuo_db dan tabel users.
-5. Pastikan config.php memakai pengaturan MySQL lokal kamu.
-   Default XAMPP biasanya DB_USER=root dan DB_PASS kosong.
-6. Buka http://localhost/TUKUO/register.php untuk membuat akun pertama.
-7. Setelah register berhasil, website otomatis mengarahkan ke halaman Login.
-8. Login dengan email dan password yang baru dibuat. Setelah berhasil, pengguna masuk ke halaman utama TUKUO!.
-9. Untuk lupa password, klik Forgot Password? di Login. Isi email akun, New Password, dan Confirm New Password.
-   Setelah berhasil, pengguna otomatis kembali ke Login dan masuk menggunakan password baru.
 
-ALUR FITUR
-Register -> Login -> Halaman utama TUKUO!
-Login -> Forgot Password? -> New Password -> Login -> Halaman utama TUKUO!
-Login -> Logout -> Halaman utama (pengguna kembali sebagai pengunjung)
+4. Pilih tab "Import", pilih file database.sql dari folder
+   project, lalu klik "Import/Go".
+   File database.sql sudah membuat:
+   - database tukuo_db,
+   - tabel users, products, orders, order_items,
+   - 6 data contoh produk beserta galeri fotonya.
 
-CATATAN PENTING TENTANG GANTI PASSWORD
-Sesuai permintaan, fitur New Password tidak memakai OTP atau verifikasi email. Pengguna memasukkan email akun untuk menentukan akun mana yang password-nya diperbarui.
-Karena tidak ada verifikasi kepemilikan email, fitur ini hanya cocok untuk demonstrasi/proyek lokal. Pada website publik, orang yang mengetahui email akun berpotensi mengganti password akun tersebut. Sebelum hosting untuk pengguna sungguhan, sebaiknya tambahkan verifikasi kepemilikan akun.
+   Catatan: folder migrations/ hanya arsip riwayat perubahan
+   skema. Untuk instalasi baru, TIDAK perlu dijalankan lagi.
 
-KEAMANAN DASAR
-- Password disimpan sebagai hash dengan password_hash(), bukan teks asli.
-- Login memeriksa password dengan password_verify().
-- Query database menggunakan prepared statements.
-- Form memakai token CSRF.
-- Email dibuat unik agar satu email tidak mendaftar berkali-kali.
+   Jika database tukuo_db sudah pernah dibuat dari percobaan
+   sebelumnya, hapus dulu database tersebut di phpMyAdmin
+   (Drop), lalu import ulang database.sql agar seluruh kolom
+   terbaru (role, gallery, Midtrans) ikut terpasang.
 
-CATATAN PROJECT
-Halaman katalog, pencarian, filter, detail produk, dan keranjang yang sudah ada tetap dipertahankan. Fitur checkout masih berupa simulasi seperti pada project awal.
+5. Pastikan folder uploads/products dapat ditulisi oleh PHP
+   agar foto produk bisa diunggah melalui halaman admin.
 
-TAMPILAN LOGIN/REGISTER/NEW PASSWORD:
-- Ukuran panel diperkecil agar tidak memenuhi layar.
-- Warna dibuat hitam-putih/monokrom.
-- Ikon email, kunci, mata, dan ikon dekoratif pada kolom input dihilangkan.
-- Desain halaman utama dan fitur katalog tidak diubah.
+6. Buka http://localhost/Website-TUKUO-fix/register.php
+   untuk membuat akun pertama.
+
+7. Setelah register berhasil, login melalui login.php.
 
 
-FITUR CHECKOUT & QRIS
-1. Pastikan tabel baru sudah dibuat: buka phpMyAdmin, pilih database tukuo_db, tab Import, lalu import ulang database.sql (CREATE TABLE IF NOT EXISTS tidak menghapus data users yang sudah ada). Bisa juga jalankan bagian CREATE TABLE orders dan order_items melalui tab SQL.
-2. Login ke TUKUO!, pilih produk, buka keranjang, lalu klik Lanjutkan.
-3. Isi nama penerima, nomor HP, provinsi, kota/kabupaten, kecamatan, kode pos, dan alamat lengkap.
-4. Pilih QRIS. Jika memilih BCA/BRI/BNI, sistem menampilkan pesan bahwa metode tersebut belum tersedia dan tombol lanjut dinonaktifkan.
-5. Klik Lanjutkan ke Pembayaran untuk melihat QRIS TUKUO.
-6. Setelah membayar, klik Saya Sudah Membayar — Konfirmasi. Sistem membuat tampilan struk dengan kode pesanan dan status Menunggu konfirmasi admin.
-7. Klik Konfirmasi melalui WhatsApp untuk menghubungi admin di 0882005764682. Pelanggan perlu mengirim bukti pembayaran melalui chat WhatsApp.
-Catatan: QRIS pada project adalah QRIS statis yang diunggah pengguna. Pastikan nominal pembayaran dimasukkan secara manual sesuai total pesanan. Sistem belum menerima notifikasi pembayaran otomatis dari bank/penyedia QRIS.
+------------------------------------------------------------
+3. KONFIGURASI (config.local.php)
+------------------------------------------------------------
+Semua kredensial disimpan di config.local.php, bukan di
+config.php. File ini diabaikan Git agar tidak ter-upload ke
+repositori publik.
+
+Isi config.local.php:
+- DB_HOST, DB_NAME, DB_USER, DB_PASS  -> koneksi database.
+- GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI
+- MIDTRANS_CLIENT_KEY, MIDTRANS_SERVER_KEY,
+  MIDTRANS_IS_PRODUCTION
+
+Untuk membuat ulang file tersebut, salin
+config.local.example.php menjadi config.local.php lalu isi
+nilainya. Nilai default XAMPP biasanya:
+  DB_HOST = localhost
+  DB_NAME = tukuo_db
+  DB_USER = root
+  DB_PASS = (kosong)
 
 
-PENGATURAN ADMIN TUKUO!
-
-1. Jalankan database.sql seperti biasa untuk membuat database dan tabel awal.
-2. Pilih database tukuo_db di phpMyAdmin, lalu buka tab Import dan jalankan file migrations/2026_11_28_admin_products.sql satu kali.
-3. Jadikan akun terdaftar sebagai admin dengan menjalankan query berikut. Ganti alamat email dengan email akun milikmu:
+------------------------------------------------------------
+4. MENJADIKAN AKUN SEBAGAI ADMIN
+------------------------------------------------------------
+Akun yang mendaftar biasa otomatis memiliki role customer.
+Untuk menjadikan sebuah akun sebagai admin, buka phpMyAdmin >
+database tukuo_db > tab SQL, lalu jalankan (ganti emailnya):
 
 UPDATE users SET role = 'admin' WHERE email = 'emailkamu@example.com';
 
-4. Login menggunakan akun tersebut. Halaman pengelolaan tersedia di admin.php.
-5. Folder uploads/products harus dapat ditulisi oleh PHP agar foto produk bisa diunggah. Foto JPG, PNG, atau WEBP maksimal 5 MB.
-
-Akun yang mendaftar biasa otomatis memiliki role customer dan tidak dapat membuka halaman admin.
+Setelah itu login ulang. Menu "Admin" akan muncul dan halaman
+pengelolaan produk tersedia di admin.php.
 
 
-LOGIN WITH GOOGLE (OAUTH 2.0)
+------------------------------------------------------------
+5. LOGIN DENGAN GOOGLE (OAuth 2.0)
+------------------------------------------------------------
+1. Buka https://console.cloud.google.com/ dan pilih project.
 
-1. Buka https://console.cloud.google.com/ dan buat/pilih sebuah project.
-2. Buka menu APIs & Services > OAuth consent screen. Pilih External, isi nama aplikasi,
-   email dukungan, dan tambahkan email kamu sebagai test user selama aplikasi belum dipublikasikan.
-3. Buka APIs & Services > Credentials > Create Credentials > OAuth client ID.
-   Application type: Web application.
-   Authorized redirect URIs, tambahkan persis salah satu (pilih satu dan pakai konsisten):
-   http://localhost/Website-TUKUO-fix/google-callback.php
+2. APIs & Services > OAuth consent screen:
+   pilih External, isi nama aplikasi dan email dukungan.
+   Selama aplikasi belum dipublikasikan, tambahkan email kamu
+   sebagai test user.
+
+3. APIs & Services > Credentials > Create Credentials >
+   OAuth client ID. Pilih Application type: Web application.
+
+4. Tambahkan Authorized redirect URI berikut (pilih salah
+   satu dan pakai konsisten):
    http://localhost/Website-TUKUO-fix/login.php
-   (sesuaikan nama folder jika project tidak berada di folder Website-TUKUO-fix.
-   login.php juga didukung sebagai redirect URI: parameter OAuth akan diteruskan otomatis
-   ke google-callback.php.)
-4. Salin Client ID dan Client Secret.
-5. Salin config.local.example.php menjadi config.local.php, lalu isi:
-   define("GOOGLE_CLIENT_ID", "...apps.googleusercontent.com");
-   define("GOOGLE_CLIENT_SECRET", "...");
-   define("GOOGLE_REDIRECT_URI", "http://localhost/Website-TUKUO-fix/login.php");
-   Pastikan GOOGLE_REDIRECT_URI sama persis dengan redirect URI yang didaftarkan di Google Cloud Console.
-   config.local.php diabaikan Git sehingga Client Secret tidak ikut ter-upload.
-   Alternatif: atur environment variable GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI.
-6. Jalankan migrasi database satu kali melalui phpMyAdmin (database tukuo_db > tab Import/SQL):
-   migrations/2026_12_01_google_auth.sql
-   Migrasi ini membuat kolom google_id dan avatar_url serta membuat password boleh NULL.
-7. Buka login.php, klik tombol "Continue with Google".
-   - Jika email Google sudah terdaftar sebagai akun biasa, akun tersebut otomatis dihubungkan.
-   - Jika belum ada, akun baru dibuat otomatis dengan role customer.
-   - Akun yang hanya memakai Google tidak punya password lokal, sehingga harus login lewat Google.
-     Password tetap bisa dibuat melalui menu Forgot Password jika diinginkan.
-8. Untuk testing lokal, pastikan Apache berjalan dan URL memakai http://localhost (bukan 127.0.0.1),
-   karena redirect URI harus sama persis.
+   http://localhost/Website-TUKUO-fix/google-callback.php
 
-CATATAN KEAMANAN LOGIN GOOGLE
+5. Isi Client ID, Client Secret, dan Redirect URI di
+   config.local.php. Pastikan GOOGLE_REDIRECT_URI sama persis
+   dengan redirect URI yang didaftarkan di Google Console.
+
+6. Buka login.php, lalu klik tombol "Continue with Google".
+   - Email Google yang sudah terdaftar akan otomatis terhubung.
+   - Email baru akan dibuatkan akun dengan role customer.
+
+Catatan keamanan:
 - Alur memakai parameter state (anti-CSRF) dan PKCE (S256).
 - Hanya email Google yang sudah terverifikasi yang diterima.
-- Client secret disimpan di config.local.php yang diabaikan Git; jangan meng-commit nilai aslinya ke repositori publik.
+- Gunakan http://localhost (bukan 127.0.0.1) agar redirect URI
+  cocok dengan yang didaftarkan.
+
+
+------------------------------------------------------------
+6. PEMBAYARAN MIDTRANS SANDBOX
+------------------------------------------------------------
+1. Buat akun Midtrans Sandbox di:
+   https://dashboard.sandbox.midtrans.com
+
+2. Buka Settings > Access Keys, salin Client Key dan Server Key.
+
+3. Isi di config.local.php:
+   define("MIDTRANS_CLIENT_KEY", "SB-Mid-client-...");
+   define("MIDTRANS_SERVER_KEY", "SB-Mid-server-...");
+   define("MIDTRANS_IS_PRODUCTION", false);
+
+4. Di Midtrans Dashboard > Settings > Payment Notification URL,
+   isi URL publik ke file midtrans-notification.php, misalnya:
+   https://domain-kamu/midtrans-notification.php
+   Untuk localhost, Midtrans tidak dapat mengakses
+   http://localhost. Gunakan tunnel seperti ngrok/cloudflared
+   jika ingin menguji notifikasi otomatis.
+
+   Tanpa webhook, status pembayaran tetap bisa diperbarui
+   lewat tombol "Cek Status Pembayaran" pada halaman struk.
+
+5. Alur pembayaran:
+   - Login, pilih produk, buka keranjang, klik Lanjutkan.
+   - Isi data penerima dan alamat.
+   - Sistem membuat transaksi Midtrans Snap.
+   - Klik "Bayar Sekarang", lalu pilih metode pembayaran
+     (QRIS, transfer bank, GoPay, ShopeePay, dll).
+   - Status pesanan berubah menjadi "Dibayar" setelah Midtrans
+     mengirim notifikasi atau saat cek status manual.
+   - Jika transaksi gagal/kedaluwarsa/dibatalkan, stok otomatis
+     dikembalikan satu kali.
+   - Klik "Konfirmasi melalui WhatsApp" untuk koordinasi
+     pengiriman dengan admin.
+
+Tautan bantuan:
+- Server Key : https://dashboard.sandbox.midtrans.com/settings/access-keys/credentials
+- Simulator  : https://simulator.sandbox.midtrans.com/v2/qris/index
+
+
+------------------------------------------------------------
+7. ALUR FITUR
+------------------------------------------------------------
+Register -> Login -> Halaman utama TUKUO!
+Login -> Forgot Password? -> New Password -> Login
+Login -> Logout -> Halaman utama (kembali sebagai pengunjung)
+Login -> Pilih produk -> Keranjang -> Checkout -> Midtrans
+Admin -> Tambah/Edit/Hapus produk + unggah foto + galeri
+
+
+------------------------------------------------------------
+8. KEAMANAN DASAR
+------------------------------------------------------------
+- Password disimpan sebagai hash password_hash(), bukan teks
+  asli, dan diverifikasi dengan password_verify().
+- Query database memakai prepared statements.
+- Form memakai token CSRF.
+- Email dibuat unik agar tidak terjadi pendaftaran ganda.
+- Cookie sesi memakai HttpOnly dan SameSite=Lax.
+- Server Key Midtrans hanya ada di config.local.php.
+- File config.local.php, database.sql, dan folder migrations
+  dilindungi dari akses langsung melalui .htaccess.
+
+
+------------------------------------------------------------
+9. CATATAN PENTING
+------------------------------------------------------------
+- Fitur "Forgot Password" sengaja tidak memakai OTP/verifikasi
+  email. Pengguna cukup memasukkan email akun untuk mengganti
+  password. Fitur ini hanya cocok untuk demonstrasi/proyek
+  lokal. Untuk website publik, tambahkan verifikasi
+  kepemilikan email terlebih dahulu.
+- Foto produk dapat diunggah (JPG, PNG, WEBP, maks. 5 MB) atau
+  memakai URL http/https.
+- Folder aset_foto berisi foto katalog dan testimoni.
+- Halaman pembayaran memakai Midtrans Snap; pastikan koneksi
+  internet aktif.
+
+
+------------------------------------------------------------
+10. STRUKTUR FILE UTAMA
+------------------------------------------------------------
+config.php               Konfigurasi umum + helper database,
+                         session, CSRF, Google, dan Midtrans.
+config.local.php         Kredensial rahasia (tidak di-commit).
+config.local.example.php Contoh isi config.local.php.
+database.sql             Skema database lengkap + data contoh.
+index.php                Halaman utama, katalog, keranjang.
+login.php                Login email/password + tombol Google.
+register.php             Pendaftaran akun.
+new-password.php         Ganti password (Forgot Password).
+logout.php               Keluar dari akun.
+google-login.php         Mulai alur OAuth Google.
+google-callback.php      Proses callback OAuth Google.
+checkout.php             Form alamat dan ringkasan pesanan.
+create-order.php         Simpan pesanan + kurangi stok.
+payment.php              Buat transaksi Snap + tombol bayar.
+check-payment.php        Cek status pembayaran ke Midtrans.
+midtrans-notification.php Webhook notifikasi Midtrans.
+receipt.php              Struk dan status pesanan.
+admin.php                Dashboard admin produk.
+script.js                Logika katalog, galeri, keranjang.
+style.css                Seluruh tampilan website.
+aset_foto/               Foto produk dan testimoni.
+uploads/products/        Foto produk hasil unggahan admin.
+migrations/              Arsip riwayat perubahan skema.
+
+============================================================
+Selesai. Selamat mencoba TUKUO!
+============================================================

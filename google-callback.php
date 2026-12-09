@@ -14,7 +14,7 @@ if (isset($_GET["error"])) {
 }
 
 if (!google_is_configured()) {
-    google_fail("Login Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di config.php terlebih dahulu.");
+    google_fail("Login Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di config.local.php terlebih dahulu.");
 }
 
 $state = (string)($_GET["state"] ?? "");

@@ -4,7 +4,7 @@ ensure_session();
 if (isset($_SESSION["user_id"])) { header("Location: index.php"); exit; }
 
 if (!google_is_configured()) {
-    $_SESSION["google_auth_error"] = "Login Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di config.php terlebih dahulu.";
+    $_SESSION["google_auth_error"] = "Login Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di config.local.php terlebih dahulu.";
     header("Location: login.php");
     exit;
 }

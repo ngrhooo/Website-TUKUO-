@@ -19,6 +19,15 @@ if (!defined("GOOGLE_CLIENT_ID")) define("GOOGLE_CLIENT_ID", getenv("GOOGLE_CLIE
 if (!defined("GOOGLE_CLIENT_SECRET")) define("GOOGLE_CLIENT_SECRET", getenv("GOOGLE_CLIENT_SECRET") ?: "");
 if (!defined("GOOGLE_REDIRECT_URI")) define("GOOGLE_REDIRECT_URI", getenv("GOOGLE_REDIRECT_URI") ?: "http://localhost/Website-TUKUO-fix/google-callback.php");
 
+// Midtrans (default sandbox). Isi key dari Dashboard Midtrans > Settings > Access Keys.
+if (!defined("MIDTRANS_SERVER_KEY")) define("MIDTRANS_SERVER_KEY", getenv("MIDTRANS_SERVER_KEY") ?: "");
+if (!defined("MIDTRANS_CLIENT_KEY")) define("MIDTRANS_CLIENT_KEY", getenv("MIDTRANS_CLIENT_KEY") ?: "");
+if (!defined("MIDTRANS_IS_PRODUCTION")) define("MIDTRANS_IS_PRODUCTION", filter_var(getenv("MIDTRANS_IS_PRODUCTION") ?: "false", FILTER_VALIDATE_BOOLEAN));
+
+// Versi aset statis (style.css & script.js) untuk cache busting.
+// Ubah nilainya setiap kali CSS/JS diubah agar browser memuat versi terbaru.
+define("ASSET_VERSION", "20261209a");
+
 function db(): PDO {
     static $pdo = null;
     if ($pdo === null) {
@@ -32,7 +41,19 @@ function db(): PDO {
     return $pdo;
 }
 function ensure_session(): void {
-    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        // Cookie sesi hanya untuk HTTP, tidak dapat dibaca JavaScript,
+        // dan tidak dikirim dari situs lain (mitigasi CSRF).
+        ini_set("session.use_strict_mode", "1");
+        session_set_cookie_params([
+            "lifetime" => 0,
+            "path" => "/",
+            "httponly" => true,
+            "samesite" => "Lax",
+            "secure" => !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off",
+        ]);
+        session_start();
+    }
     if (empty($_SESSION["csrf_token"])) $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 }
 function csrf_is_valid(): bool {
@@ -119,4 +140,242 @@ function google_http_request(string $url, ?array $post = null, array $extraHeade
         throw new RuntimeException("Google menolak permintaan: " . (string)($data["error_description"] ?? $data["error"]));
     }
     return $data;
+}
+
+/* ------------------------- Midtrans payment gateway ------------------------- */
+
+function midtrans_is_configured(): bool {
+    return MIDTRANS_SERVER_KEY !== "" && MIDTRANS_CLIENT_KEY !== "";
+}
+
+function midtrans_base_url(): string {
+    return MIDTRANS_IS_PRODUCTION ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
+}
+
+function midtrans_snap_js_url(): string {
+    return MIDTRANS_IS_PRODUCTION ? "https://app.midtrans.com/snap/snap.js" : "https://app.sandbox.midtrans.com/snap/snap.js";
+}
+
+function text_limit(string $value, int $limit): string {
+    $value = trim($value);
+    return function_exists("mb_substr") ? mb_substr($value, 0, $limit) : substr($value, 0, $limit);
+}
+
+/**
+ * Request JSON ke REST API Midtrans memakai Server Key sebagai Basic Auth.
+ */
+function midtrans_request(string $method, string $path, ?array $payload = null): array {
+    if (!midtrans_is_configured()) {
+        throw new RuntimeException("Midtrans belum dikonfigurasi. Isi MIDTRANS_CLIENT_KEY dan MIDTRANS_SERVER_KEY di config.local.php.");
+    }
+
+    $url = midtrans_base_url() . $path;
+    $body = $payload === null ? null : json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $headers = [
+        "Accept: application/json",
+        "Content-Type: application/json",
+        "Authorization: Basic " . base64_encode(MIDTRANS_SERVER_KEY . ":"),
+    ];
+
+    if (function_exists("curl_init")) {
+        $ch = curl_init($url);
+        $options = [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_CUSTOMREQUEST => $method,
+        ];
+        if ($body !== null) $options[CURLOPT_POSTFIELDS] = $body;
+        curl_setopt_array($ch, $options);
+        $response = curl_exec($ch);
+        if ($response === false) {
+            $message = curl_error($ch);
+            curl_close($ch);
+            throw new RuntimeException("Koneksi ke Midtrans gagal: " . $message);
+        }
+        $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+    } else {
+        $context = stream_context_create([
+            "http" => [
+                "method" => $method,
+                "header" => implode("\r\n", $headers) . "\r\n",
+                "content" => $body ?? "",
+                "timeout" => 30,
+                "ignore_errors" => true,
+            ],
+        ]);
+        $response = @file_get_contents($url, false, $context);
+        if ($response === false) {
+            throw new RuntimeException("Koneksi ke Midtrans gagal.");
+        }
+        $status = 0;
+        foreach ($http_response_header ?? [] as $line) {
+            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $matches)) $status = (int)$matches[1];
+        }
+    }
+
+    $data = json_decode((string)$response, true);
+    if (!is_array($data)) $data = [];
+    if ($status < 200 || $status >= 300) {
+        $message = (string)($data["status_message"] ?? $data["error_messages"][0] ?? "");
+        if ($message === "") {
+            $message = $status === 401
+                ? "Server Key Midtrans tidak valid atau tidak sesuai environment (sandbox/production)."
+                : "Midtrans mengembalikan status HTTP " . $status . ".";
+        }
+        throw new RuntimeException($message);
+    }
+    return $data;
+}
+
+/**
+ * Membuat transaksi Snap. Mengembalikan token dan redirect_url.
+ */
+function midtrans_create_snap_transaction(array $order, array $items, string $email): array {
+    $itemDetails = [];
+    foreach ($items as $item) {
+        $itemDetails[] = [
+            "id" => text_limit((string)$item["product_id"], 50),
+            "price" => (int)$item["unit_price"],
+            "quantity" => (int)$item["quantity"],
+            "name" => text_limit((string)$item["product_name"], 50),
+        ];
+    }
+
+    $payload = [
+        "transaction_details" => [
+            "order_id" => (string)$order["midtrans_order_id"],
+            "gross_amount" => (int)round((float)$order["total"]),
+        ],
+        "item_details" => $itemDetails,
+        "customer_details" => [
+            "first_name" => text_limit((string)$order["recipient_name"], 50),
+            "email" => $email,
+            "phone" => text_limit((string)$order["phone"], 20),
+            "shipping_address" => [
+                "first_name" => text_limit((string)$order["recipient_name"], 50),
+                "phone" => text_limit((string)$order["phone"], 20),
+                "address" => text_limit((string)$order["full_address"], 200),
+                "city" => text_limit((string)$order["city"], 50),
+                "postal_code" => text_limit((string)$order["postal_code"], 10),
+                "country_code" => "IDN",
+            ],
+        ],
+        "expiry" => ["unit" => "hours", "duration" => 24],
+    ];
+
+    return midtrans_request("POST", "/snap/v1/transactions", $payload);
+}
+
+/**
+ * Ambil status transaksi terbaru langsung dari Midtrans.
+ */
+function midtrans_fetch_status(array $order): array {
+    $midtransOrderId = (string)($order["midtrans_order_id"] ?? "");
+    if ($midtransOrderId === "") $midtransOrderId = (string)$order["order_code"];
+    return midtrans_request("GET", "/v2/" . rawurlencode($midtransOrderId) . "/status");
+}
+
+/**
+ * Menyimpan status Midtrans ke tabel orders. Stok dikembalikan sekali
+ * bila transaksi gagal/kedaluwarsa/dibatalkan.
+ */
+function midtrans_sync_order(array $order, array $data): void {
+    $transactionStatus = (string)($data["transaction_status"] ?? "");
+    $fraudStatus = (string)($data["fraud_status"] ?? "");
+    $target = "";
+    $paid = false;
+    $restoreStock = false;
+
+    switch ($transactionStatus) {
+        case "capture":
+            if ($fraudStatus === "challenge") {
+                $target = "Menunggu konfirmasi admin";
+            } elseif ($fraudStatus === "deny") {
+                $target = "Pembayaran ditolak";
+                $restoreStock = true;
+            } else {
+                $target = "Dibayar";
+                $paid = true;
+            }
+            break;
+        case "settlement":
+            $target = "Dibayar";
+            $paid = true;
+            break;
+        case "pending":
+            $target = "Menunggu pembayaran";
+            break;
+        case "authorize":
+            $target = "Menunggu konfirmasi admin";
+            break;
+        case "deny":
+            $target = "Pembayaran ditolak";
+            $restoreStock = true;
+            break;
+        case "cancel":
+            $target = "Dibatalkan";
+            $restoreStock = true;
+            break;
+        case "expire":
+            $target = "Kedaluwarsa";
+            $restoreStock = true;
+            break;
+        case "failure":
+            $target = "Pembayaran gagal";
+            $restoreStock = true;
+            break;
+        default:
+            return;
+    }
+
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $lock = $pdo->prepare("SELECT * FROM orders WHERE id = ? FOR UPDATE");
+        $lock->execute([(int)$order["id"]]);
+        $current = $lock->fetch();
+        if (!$current) {
+            $pdo->rollBack();
+            return;
+        }
+
+        $alreadyPaid = $current["status"] === "Dibayar";
+        if ($alreadyPaid && !$paid) {
+            $pdo->commit();
+            return;
+        }
+        $closedStatuses = ["Kedaluwarsa", "Dibatalkan", "Pembayaran gagal", "Pembayaran ditolak"];
+        if (in_array($current["status"], $closedStatuses, true) && $transactionStatus === "pending") {
+            $pdo->commit();
+            return;
+        }
+
+        if ($restoreStock && !(int)$current["stock_restored"] && !$alreadyPaid) {
+            $itemsStmt = $pdo->prepare("SELECT product_id, quantity FROM order_items WHERE order_id = ?");
+            $itemsStmt->execute([(int)$current["id"]]);
+            $restore = $pdo->prepare("UPDATE products SET stock = stock + ? WHERE id = ?");
+            foreach ($itemsStmt->fetchAll() as $item) {
+                $restore->execute([(int)$item["quantity"], (int)$item["product_id"]]);
+            }
+            $pdo->prepare("UPDATE orders SET stock_restored = 1 WHERE id = ?")->execute([(int)$current["id"]]);
+        }
+
+        $sql = "UPDATE orders SET status = ?, midtrans_status = ?, payment_type = ?, midtrans_transaction_id = ?";
+        $params = [
+            $target,
+            text_limit($transactionStatus, 50),
+            text_limit((string)($data["payment_type"] ?? ""), 50),
+            text_limit((string)($data["transaction_id"] ?? ""), 100),
+        ];
+        if ($paid) $sql .= ", paid_at = NOW(), confirmed_at = NOW()";
+        $sql .= " WHERE id = ?";
+        $params[] = (int)$current["id"];
+        $pdo->prepare($sql)->execute($params);
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $exception;
+    }
 }

@@ -3,3 +3,19 @@ config.local.php
 
 # File sementara/log
 *.log
+
+# Foto produk hasil unggahan admin (jangan ikut di-commit)
+uploads/products/*
+!uploads/products/.htaccess
+
+# File sistem operasi / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
+
+# Paket distribusi & arsip lokal
+dist/
+*.zip
+submission/

@@ -3,7 +3,7 @@ require_once "config.php";
 ensure_session();
 $isLoggedIn = isset($_SESSION["user_id"]);
 $userName = $_SESSION["user_name"] ?? "";
-$products = db()->query("SELECT id,name,category,size,condition_label AS `condition`,description,price,stock,image FROM products WHERE stock > 0 ORDER BY id")->fetchAll();
+$products = db()->query("SELECT id,name,category,size,condition_label AS `condition`,description,price,stock,image,gallery FROM products WHERE stock > 0 ORDER BY id")->fetchAll();
 ?>
 <!doctype html>
 <html lang="id">
@@ -12,9 +12,9 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="TUKUO! — pilihan pakaian dan sepatu second berkualitas.">
   <title>TUKUO! — Secondhand, First Choice.</title>
-  <link rel="stylesheet" href="style.css?v=20261201k">
+  <link rel="stylesheet" href="style.css?v=<?= ASSET_VERSION ?>">
   <script>window.TUKUO_PRODUCTS = <?= json_encode($products, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
-  <script src="script.js?v=20261201e" defer></script>
+  <script src="script.js?v=<?= ASSET_VERSION ?>" defer></script>
 </head>
 <body data-logged-in="<?= $isLoggedIn ? "1" : "0" ?>">
   <header class="site-header floating-nav">
@@ -28,9 +28,9 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
     </nav>
     <div class="account-area">
       <?php if ($isLoggedIn): ?>
-        <span class="welcome-user">Hai, <?= htmlspecialchars($userName, ENT_QUOTES, "UTF-8") ?></span>
+        <span class="welcome-user">Hai, <?= e($userName) ?></span>
         <form action="logout.php" method="post" class="logout-form">
-          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"] ?? "", ENT_QUOTES, "UTF-8") ?>">
+          <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"] ?? "") ?>">
           <button class="account-link" type="submit">Keluar</button>
         </form>
       <?php else: ?>
@@ -101,10 +101,10 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
       <h2 id="testimoni-title">Cerita dari<br>pelanggan kami<span>.</span></h2>
       <div class="testimoni-gallery">
         <figure class="testimoni-item">
-          <img src="aset_foto/479180311_17848916571406269_2595490806734041131_n..jpg" alt="Pelanggan TUKUO memegang sepatu pesanannya" loading="lazy">
+          <img src="aset_foto/Testimoni2.jpg" alt="Pelanggan TUKUO memegang sepatu pesanannya" loading="lazy">
         </figure>
         <figure class="testimoni-item">
-          <img src="aset_foto/476514059_17847660777406269_2868043439412050239_n..webp" alt="Tangkapan layar testimoni pelanggan TUKUO" loading="lazy">
+          <img src="aset_foto/Testimoni1.webp" alt="Tangkapan layar testimoni pelanggan TUKUO" loading="lazy">
         </figure>
       </div>
     </dialog>
@@ -119,7 +119,7 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
   <dialog class="product-dialog" id="product-dialog" aria-labelledby="detail-name">
     <button class="detail-close" id="detail-close" type="button" aria-label="Tutup detail">×</button>
     <div class="detail-layout">
-      <div class="detail-image-wrap"><img id="detail-image" src="" alt=""></div>
+      <div class="detail-image-wrap detail-gallery" id="detail-gallery" data-gallery></div>
       <div class="detail-copy">
         <p class="eyebrow" id="detail-category"></p>
         <h2 id="detail-name"></h2>

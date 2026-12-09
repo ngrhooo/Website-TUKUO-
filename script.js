@@ -31,6 +31,94 @@ function escapeHTML(value) {
   return String(value).replace(/[&<>"\']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"' : "&quot;", "'" : "&#39;" }[char]));
 }
 
+function getProductImages(product) {
+  const images = [];
+  if (product.image) images.push(product.image);
+
+  let extra = [];
+  if (Array.isArray(product.gallery)) {
+    extra = product.gallery;
+  } else if (typeof product.gallery === "string" && product.gallery.trim() !== "") {
+    try {
+      const parsed = JSON.parse(product.gallery);
+      extra = Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      extra = product.gallery.split(/[\r\n,]+/);
+    }
+  }
+
+  extra.forEach((source) => {
+    if (typeof source === "string" && source.trim() !== "") images.push(source.trim());
+  });
+
+  return [...new Set(images)];
+}
+
+function galleryMarkup(images, productName, imageClass) {
+  const label = `Foto ${productName}`;
+  const slides = images.map((source, index) => `
+    <img class="${imageClass} gallery-slide" src="${escapeHTML(source)}" alt="${escapeHTML(productName)} foto ${index + 1}" loading="lazy" draggable="false">
+  `).join("");
+
+  if (images.length <= 1) {
+    return `<div class="gallery-track" tabindex="0" role="group" aria-label="${escapeHTML(label)}">${slides}</div>`;
+  }
+
+  return `
+    <div class="gallery-track" tabindex="0" role="group" aria-label="${escapeHTML(label)}">${slides}</div>
+    <button class="gallery-arrow gallery-prev" type="button" data-gallery-prev aria-label="Foto sebelumnya">‹</button>
+    <button class="gallery-arrow gallery-next" type="button" data-gallery-next aria-label="Foto berikutnya">›</button>
+    <div class="gallery-dots" aria-hidden="true">${images.map((_, index) => `<span class="gallery-dot${index === 0 ? " is-active" : ""}"></span>`).join("")}</div>
+  `;
+}
+
+function gallerySlides(gallery) {
+  return Array.from(gallery.querySelectorAll(".gallery-slide"));
+}
+
+function galleryIndex(gallery) {
+  const track = gallery.querySelector(".gallery-track");
+  const slides = gallerySlides(gallery);
+  if (!track || slides.length === 0) return 0;
+
+  const center = track.scrollLeft + track.clientWidth / 2;
+  let closest = 0;
+  let bestDistance = Infinity;
+  slides.forEach((slide, index) => {
+    const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+    const distance = Math.abs(slideCenter - center);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      closest = index;
+    }
+  });
+  return closest;
+}
+
+function refreshGallery(gallery) {
+  if (!gallery) return;
+  const index = galleryIndex(gallery);
+  const dots = gallery.querySelectorAll(".gallery-dot");
+  dots.forEach((dot, dotIndex) => dot.classList.toggle("is-active", dotIndex === index));
+
+  const prev = gallery.querySelector("[data-gallery-prev]");
+  const next = gallery.querySelector("[data-gallery-next]");
+  if (prev) prev.disabled = index <= 0;
+  if (next) next.disabled = index >= gallerySlides(gallery).length - 1;
+}
+
+function scrollGalleryTo(gallery, index) {
+  const track = gallery.querySelector(".gallery-track");
+  const slides = gallerySlides(gallery);
+  if (!track || slides.length === 0) return;
+  const target = slides[Math.max(0, Math.min(slides.length - 1, index))];
+  track.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
+}
+
+function moveGallery(gallery, direction) {
+  scrollGalleryTo(gallery, galleryIndex(gallery) + direction);
+}
+
 function formatPrice(price) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -47,10 +135,12 @@ function renderProducts() {
     return matchesCategory && matchesSearch;
   });
 
-  productGrid.innerHTML = visibleProducts.map((product) => `
+  productGrid.innerHTML = visibleProducts.map((product) => {
+    const images = getProductImages(product);
+    return `
     <article class="product-card">
-      <div class="product-image-wrap">
-        <img class="product-image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy">
+      <div class="product-image-wrap" data-gallery>
+        ${galleryMarkup(images, product.name, "product-image")}
         <span class="condition-tag">${product.stock > 0 ? "PRE-LOVED" : "HABIS"}</span>
       </div>
       <div class="product-details">
@@ -62,8 +152,10 @@ function renderProducts() {
         </div>
       </div>
     </article>
-  `).join("");
+  `;
+  }).join("");
 
+  productGrid.querySelectorAll("[data-gallery]").forEach(refreshGallery);
   emptyState.hidden = visibleProducts.length > 0;
 }
 
@@ -72,8 +164,9 @@ function openProductDetail(productId) {
   if (!product) return;
 
   activeDetailProduct = product;
-  document.querySelector("#detail-image").src = product.image;
-  document.querySelector("#detail-image").alt = product.name;
+  const detailGallery = document.querySelector("#detail-gallery");
+  detailGallery.innerHTML = galleryMarkup(getProductImages(product), product.name, "detail-image");
+  refreshGallery(detailGallery);
   document.querySelector("#detail-category").textContent = product.category;
   document.querySelector("#detail-name").textContent = product.name;
   document.querySelector("#detail-price").textContent = formatPrice(product.price);
@@ -170,6 +263,35 @@ productGrid.addEventListener("click", (event) => {
   const addButton = event.target.closest("[data-add]");
   if (detailButton) openProductDetail(Number(detailButton.dataset.detail));
   if (addButton) addToCart(Number(addButton.dataset.add));
+});
+
+document.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const arrow = event.target.closest("[data-gallery-prev], [data-gallery-next]");
+  if (!arrow) return;
+  const gallery = arrow.closest("[data-gallery]");
+  if (!gallery) return;
+  event.preventDefault();
+  moveGallery(gallery, arrow.hasAttribute("data-gallery-next") ? 1 : -1);
+});
+
+let galleryScrollFrame;
+document.addEventListener("scroll", (event) => {
+  const track = event.target;
+  if (!(track instanceof Element) || !track.classList.contains("gallery-track")) return;
+  const gallery = track.closest("[data-gallery]");
+  if (!gallery) return;
+  window.cancelAnimationFrame(galleryScrollFrame);
+  galleryScrollFrame = window.requestAnimationFrame(() => refreshGallery(gallery));
+}, true);
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  if (!(event.target instanceof Element)) return;
+  const gallery = event.target.closest("[data-gallery]");
+  if (!gallery) return;
+  event.preventDefault();
+  moveGallery(gallery, event.key === "ArrowRight" ? 1 : -1);
 });
 
 cartItemsElement.addEventListener("click", (event) => {
