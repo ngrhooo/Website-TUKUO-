@@ -2,6 +2,9 @@
 PANDUAN MENJALANKAN WEBSITE TUKUO! DI XAMPP
 ============================================================
 
+Untuk hosting gratis di InfinityFree, lihat file terpisah:
+PANDUAN-HOSTING-INFINITYFREE.txt
+
 TUKUO! adalah website toko pakaian dan sepatu second yang
 menyediakan katalog produk, keranjang belanja, checkout,
 pembayaran Midtrans Sandbox, login Google, serta halaman admin

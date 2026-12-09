@@ -9,6 +9,10 @@
 -- File ini sudah mencakup SEMUA tabel, kolom, dan data contoh
 -- produk. Untuk instalasi baru, folder migrations/ tidak perlu
 -- dijalankan lagi (folder tersebut hanya arsip riwayat skema).
+--
+-- Untuk shared hosting (InfinityFree), gunakan database-hosting.sql
+-- karena file ini berisi CREATE DATABASE dan USE yang tidak
+-- diizinkan di shared hosting.
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS tukuo_db

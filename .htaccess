@@ -3,7 +3,7 @@ Options -Indexes
 DirectoryIndex index.php index.html
 
 # Jangan tampilkan daftar file dan lindungi berkas sensitif.
-<FilesMatch "^(config\.local\.php|config\.local\.example\.php|database\.sql|README\.md|PANDUAN-XAMPP\.txt|\.gitignore|\.gitattributes)$">
+<FilesMatch "^(config\.local\.php|config\.local\.example\.php|database(-hosting)?\.sql|README\.md|PANDUAN-.*\.txt|\.gitignore|\.gitattributes)$">
   Require all denied
 </FilesMatch>
 

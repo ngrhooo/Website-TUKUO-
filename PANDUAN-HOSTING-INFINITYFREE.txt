@@ -1,0 +1,315 @@
+============================================================
+PANDUAN HOSTING TUKUO! DI INFINITYFREE
+============================================================
+
+Panduan ini untuk meng-upload project TUKUO! ke hosting gratis
+InfinityFree (PHP + MySQL), baik memakai subdomain gratis
+(.infinityfreeapp.com / .free.nf) maupun domain sendiri.
+
+Baca dulu bagian "BATASAN PENTING" di bawah agar tidak kaget
+saat pengujian pembayaran.
+
+
+============================================================
+BATASAN PENTING INFINITYFREE (FREE PLAN)
+============================================================
+1. Nama database dan username SELALU berprefix, contoh:
+   if0_12345678_tukuo_db dan if0_12345678.
+2. MySQL host BUKAN "localhost". Contoh: sql207.infinityfree.com.
+   Nilai persisnya ada di Control Panel > MySQL Databases.
+3. Database hanya bisa diakses dari hosting InfinityFree.
+   Tidak bisa dibuka dari XAMPP/phpMyAdmin komputer lokal.
+4. Webhook MASUK dari layanan luar DIBLOKIR oleh sistem keamanan
+   InfinityFree (butuh JavaScript + cookie). Artinya:
+   - midtrans-notification.php TIDAK akan dipanggil otomatis
+     oleh Midtrans di free plan.
+   - Status pembayaran tetap bisa diperbarui lewat tombol
+     "Cek Status Pembayaran" di halaman struk (request KELUAR
+     dari website ke Midtrans tetap diizinkan).
+   - Login Google tetap normal karena callback-nya dibuka oleh
+     browser pengguna, bukan webhook.
+5. Koneksi KELUAR ke HTTP/HTTPS (port 80/443) diizinkan, jadi
+   cURL ke api.sandbox.midtrans.com dan oauth2.googleapis.com
+   tetap berfungsi.
+6. Tidak ada SSH dan cron job. Project ini tidak membutuhkannya.
+7. Batas upload file 10 MB dan kuota harian terbatas. Foto produk
+   di project ini maksimal 5 MB, jadi aman.
+8. Free plan memakai sistem keamanan JavaScript/cookie. Browser
+   pengguna normal tidak terpengaruh.
+
+
+============================================================
+1. BUAT AKUN DAN HOSTING
+============================================================
+1. Buka https://infinityfree.com lalu Sign Up.
+2. Verifikasi email, lalu login ke Client Area.
+3. Klik "+ Create Account".
+4. Pilih Free Subdomain, misalnya:
+   tukuo-shop.infinityfreeapp.com
+   (atau pilih ekstensi lain yang tersedia).
+5. Buat password hosting, lalu Create Account.
+6. Tunggu sampai status akun Active (biasanya beberapa menit).
+7. Klik "Open Control Panel" untuk masuk ke vPanel.
+
+Catatan: kalau memakai domain sendiri, tambahkan domain di
+Client Area lalu ikuti instruksi nameserver/CNAME dari
+InfinityFree. Setelah itu sesuaikan URL di langkah 5 dan 7.
+
+
+============================================================
+2. BUAT DATABASE MYSQL
+============================================================
+1. Di Control Panel, buka bagian DATABASE > MySQL Databases.
+2. Isi nama database, misalnya: tukuo_db
+   Nama lengkapnya akan menjadi: if0_XXXXXXXX_tukuo_db
+3. Klik Create Database.
+4. Catat 4 nilai berikut dari halaman tersebut:
+   - MySQL Host      : sqlXXX.infinityfree.com
+   - Database Name   : if0_XXXXXXXX_tukuo_db
+   - Username        : if0_XXXXXXXX
+   - Password        : password hosting/DB yang kamu buat
+5. Klik tombol phpMyAdmin di sebelah database tersebut.
+
+
+============================================================
+3. IMPORT DATABASE
+============================================================
+PENTING: gunakan file database-hosting.sql, BUKAN database.sql.
+File database.sql berisi CREATE DATABASE dan USE yang tidak
+diizinkan di shared hosting.
+
+1. Di phpMyAdmin, pilih database if0_XXXXXXXX_tukuo_db di
+   sidebar kiri.
+2. Buka tab Import.
+3. Pilih file database-hosting.sql dari folder project.
+4. Klik Go / Import.
+5. Pastikan muncul 4 tabel:
+   users, products, orders, order_items
+   dan 6 data contoh produk.
+
+
+============================================================
+4. UPLOAD FILE WEBSITE
+============================================================
+Cara yang paling stabil: FTP memakai FileZilla.
+
+A. Ambil detail FTP
+   1. Di Client Area / Control Panel, buka FTP Details.
+   2. Catat:
+      - FTP Hostname (contoh: ftpupload.net)
+      - FTP Username (contoh: if0_XXXXXXXX)
+      - FTP Password (password hosting)
+      - FTP Port: 21
+
+B. Upload dengan FileZilla
+   1. Install FileZilla dari https://filezilla-project.org
+   2. Isi Host, Username, Password, Port 21, lalu Quickconnect.
+   3. Di sisi kanan (server), masuk ke folder: htdocs
+   4. Di sisi kiri (komputer), buka folder project TUKUO.
+   5. Upload ISI folder project ke dalam htdocs, BUKAN foldernya.
+      Jadi di htdocs langsung terlihat: index.php, config.php,
+      style.css, aset_foto/, uploads/, dan seterusnya.
+   6. Jangan upload folder .git, folder dist, atau file ZIP.
+
+Alternatif: File Manager di Control Panel juga bisa upload,
+tetapi untuk banyak file FTP lebih nyaman.
+
+Catatan:
+- Kalau yang di-upload adalah folder "Website-TUKUO-fix" ke
+  dalam htdocs, alamat website menjadi:
+  https://domainkamu/Website-TUKUO-fix/
+  dan semua URL/redirect harus disesuaikan. Lebih mudah upload
+  isinya langsung ke htdocs agar website berada di root domain.
+- Folder uploads/products harus bisa ditulisi PHP. Di
+  InfinityFree, PHP berjalan sebagai user hosting, jadi biasanya
+  langsung bisa. Jika upload foto gagal, cek permission folder
+  lewat File Manager (set 755).
+
+
+============================================================
+5. EDIT config.local.php DI SERVER
+============================================================
+File ini TIDAK ikut GitHub, jadi upload manual lewat File Manager
+atau FTP, lalu edit isinya.
+
+Ganti bagian database dan redirect URI menjadi:
+
+------------------------------------------------------------
+<?php
+define("DB_HOST", "sqlXXX.infinityfree.com");
+define("DB_NAME", "if0_XXXXXXXX_tukuo_db");
+define("DB_USER", "if0_XXXXXXXX");
+define("DB_PASS", "password-hosting-kamu");
+
+define("GOOGLE_CLIENT_ID", "....apps.googleusercontent.com");
+define("GOOGLE_CLIENT_SECRET", "....");
+define("GOOGLE_REDIRECT_URI", "https://domainkamu/login.php");
+
+define("MIDTRANS_CLIENT_KEY", "SB-Mid-client-....");
+define("MIDTRANS_SERVER_KEY", "SB-Mid-server-....");
+define("MIDTRANS_IS_PRODUCTION", false);
+------------------------------------------------------------
+
+Ganti:
+- sqlXXX.infinityfree.com  -> MySQL Host dari Control Panel
+- if0_XXXXXXXX_tukuo_db    -> nama database lengkap
+- if0_XXXXXXXX             -> username database
+- password-hosting-kamu    -> password hosting/DB
+- https://domainkamu       -> domain InfinityFree kamu
+
+Jangan menambahkan port 3307. Gunakan port default 3306
+(biasanya tidak perlu ditulis di config).
+
+
+============================================================
+6. ATUR VERSI PHP
+============================================================
+1. Di Control Panel, cari "Alter PHP Config" / "Select PHP
+   Version".
+2. Pilih PHP 8.1 atau 8.2 (project ini butuh PHP 8.0+).
+3. Simpan.
+
+
+============================================================
+7. ATUR GOOGLE LOGIN (OAuth)
+============================================================
+1. Buka https://console.cloud.google.com
+2. Masuk ke APIs & Services > Credentials > OAuth client ID
+   milik project TUKUO.
+3. Di Authorized redirect URIs, tambahkan:
+   https://domainkamu/login.php
+   (boleh juga https://domainkamu/google-callback.php)
+4. Pastikan nilai GOOGLE_REDIRECT_URI di config.local.php
+   SAMA PERSIS dengan yang didaftarkan.
+5. Simpan. Login Google sekarang memakai domain hosting.
+
+
+============================================================
+8. MIDTRANS DI INFINITYFREE
+============================================================
+Yang tetap berfungsi:
+- Pembuatan transaksi Snap (request keluar ke Midtrans).
+- Tombol "Bayar Sekarang" (Snap.js dimuat di browser).
+- Cek status pembayaran manual lewat check-payment.php
+  (request keluar ke Midtrans).
+- Pengembalian stok saat transaksi gagal/kedaluwarsa.
+
+Yang TIDAK berfungsi di free plan:
+- Webhook otomatis Midtrans ke midtrans-notification.php,
+  karena request masuk dari server luar diblokir sistem
+  keamanan InfinityFree.
+
+Solusi:
+- Untuk demo, gunakan tombol "Cek Status Pembayaran" setelah
+  membayar. Status akan disinkronkan dari Midtrans.
+- Untuk notifikasi otomatis, perlu hosting yang mengizinkan
+  webhook masuk (hosting berbayar) atau layanan perantara.
+- Jangan mengisi Payment Notification URL Midtrans ke domain
+  InfinityFree jika berharap webhook otomatis, karena akan
+  gagal.
+
+Tetap isi key Midtrans Sandbox di config.local.php dan
+MIDTRANS_IS_PRODUCTION = false untuk pengujian.
+
+
+============================================================
+9. JADIKAN AKUN ADMIN
+============================================================
+1. Buka https://domainkamu/register.php dan daftar akun.
+2. Di phpMyAdmin, pilih database, buka tab SQL, jalankan:
+
+   UPDATE users SET role = 'admin'
+   WHERE email = 'emailkamu@example.com';
+
+3. Login ulang, menu Admin akan muncul.
+4. Buka https://domainkamu/admin.php
+
+
+============================================================
+10. AKTIFKAN HTTPS / SSL
+============================================================
+1. Di Control Panel, buka menu SSL / Free SSL Certificates.
+2. Aktifkan SSL untuk domain kamu, lalu tunggu sampai aktif.
+3. Setelah HTTPS aktif, buka website dengan https://.
+4. Pastikan GOOGLE_REDIRECT_URI memakai https://.
+
+Opsional, paksa HTTPS lewat .htaccess (lakukan SETELAH SSL
+aktif, jangan sebelum):
+
+   RewriteEngine On
+   RewriteCond %{HTTPS} off
+   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+Jangan menambahkan aturan ini jika SSL belum aktif, karena
+website bisa error/redirect loop.
+
+
+============================================================
+11. CHECKLIST PENGUJIAN
+============================================================
+[ ] Halaman utama terbuka: https://domainkamu/
+[ ] Katalog dan foto produk tampil
+[ ] Register akun berhasil
+[ ] Login email/password berhasil
+[ ] Login Google berhasil (redirect URI cocok)
+[ ] Keranjang dan checkout berjalan
+[ ] Halaman pembayaran Midtrans terbuka
+[ ] Setelah bayar, "Cek Status Pembayaran" memperbarui status
+[ ] Admin bisa tambah/edit/hapus produk
+[ ] Upload foto produk berhasil
+[ ] Struk dan tombol WhatsApp tampil
+
+
+============================================================
+12. TROUBLESHOOTING
+============================================================
+A. "SQLSTATE[HY000] [2002] No such file or directory"
+   -> DB_HOST masih "localhost". Ganti dengan sqlXXX.infinityfree.com.
+
+B. "Access denied for user ..."
+   -> Nama database/username/password salah, atau prefix
+      if0_XXXXXXXX belum dipakai.
+
+C. Halaman putih / error 500 setelah upload
+   -> Coba rename .htaccess menjadi .htaccess.bak sementara.
+      Beberapa server shared hosting membatasi directive tertentu.
+   -> Pastikan PHP 8.1/8.2 dipilih.
+   -> Cek error log di Control Panel.
+
+D. "This site requires Javascript to work" saat memanggil
+   midtrans-notification.php atau API dari luar
+   -> Itu sistem keamanan InfinityFree, bukan bug kode.
+      Webhook masuk memang tidak bisa di free plan. Gunakan
+      tombol cek status manual.
+
+E. Foto produk gagal diunggah
+   -> Pastikan folder uploads/products ada dan bisa ditulisi.
+   -> Ukuran foto maksimal 5 MB (batas hosting 10 MB).
+   -> Format harus JPG, PNG, atau WEBP.
+
+F. Login Google error "redirect_uri_mismatch"
+   -> URL di Google Console dan GOOGLE_REDIRECT_URI harus
+      sama persis, termasuk http/https dan ada/tidaknya
+      folder. Contoh yang benar:
+      https://domainkamu/login.php
+
+G. Database tidak bisa dibuka dari komputer lokal
+   -> Normal. Database InfinityFree hanya bisa diakses dari
+      hosting InfinityFree, bukan dari XAMPP.
+
+
+============================================================
+13. FILE YANG TIDAK PERLU DIUPLOAD KE SERVER
+============================================================
+- Folder .git
+- Folder dist (berisi ZIP)
+- File database.sql (file lokal XAMPP)
+- PANDUAN-*.txt dan README.md (dokumentasi, boleh tidak diupload)
+- File ZIP apa pun
+
+File database-hosting.sql hanya dipakai saat import di
+phpMyAdmin, jadi tidak perlu disimpan di htdocs.
+
+============================================================
+Selesai. Selamat hosting!
+============================================================

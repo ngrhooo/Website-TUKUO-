@@ -67,6 +67,15 @@ TUKUO! adalah website toko online sederhana untuk pakaian dan sepatu *second*. P
 
 Panduan lengkap (termasuk Google OAuth dan Midtrans) tersedia di **`PANDUAN-XAMPP.txt`**.
 
+## Hosting Gratis (InfinityFree)
+
+Project ini juga bisa di-hosting di InfinityFree. Langkah lengkapnya ada di **`PANDUAN-HOSTING-INFINITYFREE.txt`**, dengan poin penting:
+
+- Gunakan **`database-hosting.sql`** (bukan `database.sql`) saat import di phpMyAdmin InfinityFree.
+- MySQL host berisi `sqlXXX.infinityfree.com`, bukan `localhost`.
+- Upload **isi** folder project ke `htdocs`, bukan foldernya.
+- Webhook Midtrans otomatis tidak berjalan di free plan karena request masuk diblokir; gunakan tombol **Cek Status Pembayaran**.
+
 ## Catatan
 
 - Folder `migrations/` adalah arsip perubahan skema. Untuk instalasi baru, cukup import `database.sql`.
